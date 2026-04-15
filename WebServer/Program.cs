@@ -27,8 +27,33 @@ app.MapGet("/product/{id}", (int id) => new Product(
     Id: id,
     Name: $"Товар #{id}",
     Price: id * 99.99m,
-    InStock: id % 2 == 0 
+    InStock: id % 2 == 0
 ));
+
+app.Use(async (context, next) =>
+{
+    Console.WriteLine($"[LOG] {context.Request.Method} {context.Request.Path}");
+    await next(context);
+    Console.WriteLine($"[LOG] Ответ отправлен: {context.Response.StatusCode}");
+});
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.Append("X-Powered-By", "ASP.NET Core Lab27");
+    await next(context);
+});
+
+// app.Use(async (context, next) => {
+//     var key = context.Request.Query["key"];
+//     if (key != "secret") {
+//         context.Response.StatusCode = 401; 
+//         await context.Response.WriteAsync("Unauthorized: missing or invalid key");
+//         return;
+//     }
+//     await next();
+// });
+
+
 app.Run();
 
 record Product(int Id, string Name, decimal Price, bool InStock);
